@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
@@ -170,7 +170,7 @@ html.kbd :focus-visible{outline:3px solid var(--b);outline-offset:2px}
 .choices{gap:8px;margin:0 0 8px}
 .opt{font-size:15px;min-height:46px;padding:10px}
 .concept{font-size:15px;padding:10px 12px;line-height:1.6;border-radius:12px}
-.sheet{padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.sheet{padding:10px 16px calc(14px + max(env(safe-area-inset-bottom), 10px))}
 .sheet .in{gap:8px}
 .sheet h3{font-size:18px;margin:0 0 2px}
 .sheet p{font-size:14px;line-height:1.45}
