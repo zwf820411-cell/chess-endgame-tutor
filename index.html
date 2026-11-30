@@ -48,7 +48,8 @@ button{-webkit-tap-highlight-color:transparent}
 .node.lock.pressed{translate:none;box-shadow:0 8px 0 #cecece}
 .node.done.pressed{box-shadow:0 2px 0 #e5a800}
 .x.pressed,.gear.pressed{background:var(--soft);scale:.92}
-:focus,:focus-visible{outline:none}
+:focus,:focus-visible{outline:none;box-shadow:none}
+*{-webkit-tap-highlight-color:transparent}
 html.kbd :focus-visible{outline:3px solid var(--b);outline-offset:2px}
 .ico{width:26px;height:26px;flex:none}
 /* ───── 首頁 ───── */
@@ -301,6 +302,7 @@ function renderHome() {
   window.addEventListener('scroll', release, { passive: true, capture: true });
   document.addEventListener('click', e => { if (e.isTrusted && e.detail > 0 && Date.now() < quietUntil) { e.stopPropagation(); e.preventDefault(); } }, true);
 }
+const KBD = () => document.documentElement.classList.contains('kbd');
 const board = new Board($('bd'), { onMove: mv => userMove(mv) });
 let branched = false;
 let L, lid, you, opp, phase, ci, si, pos, alt, mistakes, tries, history, total, doneCount;
@@ -347,7 +349,7 @@ function draw(last) {
 }
 const GEAR = '<svg class="ico" viewBox="0 0 24 24"><path fill="#afafaf" fill-rule="evenodd" d="M10.05 4.04 L10.21 1.55 L13.79 1.55 L13.95 4.04 L16.25 4.99 L18.12 3.34 L20.66 5.88 L19.01 7.75 L19.96 10.05 L22.45 10.21 L22.45 13.79 L19.96 13.95 L19.01 16.25 L20.66 18.12 L18.12 20.66 L16.25 19.01 L13.95 19.96 L13.79 22.45 L10.21 22.45 L10.05 19.96 L7.75 19.01 L5.88 20.66 L3.34 18.12 L4.99 16.25 L4.04 13.95 L1.55 13.79 L1.55 10.21 L4.04 10.05 L4.99 7.75 L3.34 5.88 L5.88 3.34 L7.75 4.99 Z M12 8.4 a3.6 3.6 0 1 0 0.001 0 Z"/></svg>';
 document.querySelectorAll('[data-open-set]').forEach(b => b.innerHTML = GEAR);
-function openSet() { $('annt').checked = S.ann !== false; $('zt').checked = S.zone; $('reset').textContent = '重設'; $('set').classList.add('open'); $('setClose').focus(); }
+function openSet() { $('annt').checked = S.ann !== false; $('zt').checked = S.zone; $('reset').textContent = '重設'; $('set').classList.add('open'); if (KBD()) $('setClose').focus(); }
 document.addEventListener('click', e => { if (e.target.closest('[data-open-set]')) openSet(); });
 $('setClose').onclick = () => $('set').classList.remove('open');
 $('set').onclick = e => { if (e.target.id === 'set') $('set').classList.remove('open'); };
@@ -538,7 +540,7 @@ function sheet(kind, title, text, acts, idle) {
   $('sa').innerHTML = '';
   acts.forEach(a => { const b = document.createElement('button'); b.className = 'btn ' + a.c; b.textContent = a.t; b.onclick = a.f; $('sa').appendChild(b); });
   setSh();
-  if (!idle) setTimeout(() => $('sa').lastChild && $('sa').lastChild.focus(), 50);
+  if (!idle && KBD()) setTimeout(() => $('sa').lastChild && $('sa').lastChild.focus(), 50);
 }
 function hideSheet() { $('sheet').hidden = true; setSh(); }
 function setSh() { const el = $('sheet'); document.documentElement.style.setProperty('--sh', el.hidden ? '0px' : el.offsetHeight + 'px'); }
@@ -564,7 +566,7 @@ function finish() {
       <div style="display:flex;gap:10px;justify-content:center;margin-top:28px;flex-wrap:wrap"><button class="btn" id="again">再練一次</button><button class="btn g" id="home2">繼續</button></div>`;
     $('again').onclick = () => startLesson(lid);
     $('home2').onclick = () => goHome(true);
-    $('home2').focus();
+    if (KBD()) $('home2').focus();
   }, 700);
 }
 $('quit').onclick = () => goHome(false);
