@@ -48,7 +48,8 @@ button{-webkit-tap-highlight-color:transparent}
 .node.lock.pressed{translate:none;box-shadow:0 8px 0 #cecece}
 .node.done.pressed{box-shadow:0 2px 0 #e5a800}
 .x.pressed,.gear.pressed{background:var(--soft);scale:.92}
-:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+:focus,:focus-visible{outline:none}
+html.kbd :focus-visible{outline:3px solid var(--b);outline-offset:2px}
 .ico{width:26px;height:26px;flex:none}
 /* ───── 首頁 ───── */
 #home{max-width:640px;margin:0 auto;padding:0 16px 80px}
@@ -282,6 +283,8 @@ function renderHome() {
   let pressEl = null, pressId = null, quietUntil = 0;
   const release = () => { if (pressEl) pressEl.classList.remove('pressed'); pressEl = null; pressId = null; };
   document.addEventListener('touchstart', () => {}, { passive: true });
+  document.addEventListener('keydown', e => { if (e.key === 'Tab') document.documentElement.classList.add('kbd'); }, true);
+  document.addEventListener('pointerdown', () => document.documentElement.classList.remove('kbd'), true);
   document.addEventListener('pointerdown', e => {
     if (e.pointerType === 'mouse') return;
     const b = e.target.closest(PRESS);
