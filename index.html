@@ -56,8 +56,10 @@ button{font:inherit;color:inherit}
 .node.lock{background:var(--line);box-shadow:0 8px 0 #cecece;cursor:default}
 .node.done{background:var(--y);box-shadow:0 8px 0 #e5a800}
 .node .lbl{position:absolute;top:84px;white-space:nowrap;font-size:13px;font-weight:800;color:var(--mute)}
-.node.cur::before{content:"";position:absolute;inset:-10px;border-radius:50%;border:6px solid var(--line)}
-.bubble{position:absolute;bottom:92px;left:50%;transform:translateX(-50%);background:#fff;border:2px solid var(--line);color:var(--c2);font-weight:900;padding:8px 14px;border-radius:12px;white-space:nowrap;animation:bob 1.6s ease-in-out infinite;font-size:15px}
+.node.cur{margin:56px 0 14px}
+.node.cur::before{content:"";position:absolute;top:-11px;left:-11px;right:-11px;bottom:-19px;border-radius:50%;border:6px solid var(--line)}
+.node.cur .lbl{top:100px}
+.bubble{position:absolute;bottom:84px;left:50%;transform:translateX(-50%);background:#fff;border:2px solid var(--line);color:var(--c2);font-weight:900;padding:8px 14px;border-radius:12px;white-space:nowrap;animation:bob 1.6s ease-in-out infinite;font-size:15px}
 .bubble::after{content:"";position:absolute;left:50%;bottom:-9px;width:14px;height:14px;background:#fff;border:2px solid var(--line);border-top:0;border-left:0;transform:translateX(-50%) rotate(45deg)}
 @keyframes bob{50%{transform:translate(-50%,-6px)}}
 .mascot-side{position:absolute;width:110px;top:50%;transform:translateY(-50%)}
