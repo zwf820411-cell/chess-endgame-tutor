@@ -18,6 +18,7 @@
 <script src="ch2-data.js"></script>
 <script src="ch3-data.js"></script>
 <script src="ch4-data.js"></script>
+<script src="ch5-data.js"></script>
 <script src="kpk.js"></script>
 <script src="annotations.js"></script>
 <style>
@@ -236,7 +237,7 @@ const ICON = {
 };
 // ── 章節與進度（存在這台電腦的瀏覽器裡）──
 if (window.CH1) Object.assign(window.CH1, { n: 1, title: window.CH1.title || '新手級殘局技巧' });
-const CHS = [window.CH1, window.CH2, window.CH3, window.CH4].filter(Boolean);
+const CHS = [window.CH1, window.CH2, window.CH3, window.CH4, window.CH5].filter(Boolean);
 const LESSONS = {};
 CHS.forEach(c => Object.entries(c.lessons).forEach(([id, l]) => { l.ch = c; LESSONS[id] = l; }));
 const SKEY = 'chess-endgame-ch1';
@@ -393,7 +394,8 @@ function nextStep() {
   }
   tries = 0; draw(board.last); board.interactive = true; board.color = you;
   const target = altOf(s.m, alt), d = db(pos);
-  say(target === 'mate' ? '輪到你：找出<b>一步將殺</b>！'
+  say(s.ask ? esc(zt(s.ask)) : target === 'mate' ? '輪到你：找出<b>一步將殺</b>！'
+    : L.prompt ? esc(zt(L.prompt.replace('{side}', SIDE[you])))
     : L.goal === 'draw' ? `輪到你（${SIDE[you]}）。哪一步能<b>守住和棋</b>？`
     : d && d.strong === you ? `輪到你（${SIDE[you]}）。哪一步能<b>保住勝勢</b>？`
     : L.quiz ? `輪到你（${SIDE[you]}）。下出正確的一步。`

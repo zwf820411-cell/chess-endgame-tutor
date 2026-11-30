@@ -23,13 +23,16 @@ window.ANN = {
   F59: { lines: [[2.5, 1.5, 2.5, 7.5], [2.5, 7.5, 4.5, 7.5], [4.5, 7.5, 4.5, 1.5], [4.5, 1.5, 2.5, 1.5]] },
   F60: { lines: [[4.5, 1.5, 4.5, 7.5], [4.5, 7.5, 6.5, 7.5], [6.5, 7.5, 6.5, 1.5], [6.5, 1.5, 4.5, 1.5]] },
   F108: { lines: [[0.5, 3.5, 4.5, 3.5], [4.5, 3.5, 4.5, 7.5], [0.5, 3.5, 4.5, 7.5], [0.5, 3.5, 0.5, 7.5], [0.5, 7.5, 4.5, 7.5]] },
+  F178: { x: ['f8', 'g8', 'h8'] },
+  F193: { x: ['h7', 'g5', 'e4', 'f4', 'd3', 'e3', 'c2', 'b1', 'c1'] },
+  F194: { x: ['h8', 'f7', 'g7', 'e6', 'f6', 'c4', 'd4', 'b3', 'c3', 'a2', 'b2'] },
   F110: { lines: [[0.5, 4.5, 3.5, 4.5], [3.5, 4.5, 3.5, 7.5], [0.5, 4.5, 3.5, 7.5], [0.5, 4.5, 0.5, 7.5], [0.5, 7.5, 3.5, 7.5]] },
 };
 // 依局面查標註：只比對棋子位置（FEN 第一段），同一個局面在課程任何地方出現都會顯示
 window.annFor = function (fen) {
   if (!window.__annIdx) {
     window.__annIdx = {};
-    [window.CH1, window.CH2, window.CH3, window.CH4].filter(Boolean).forEach(c => c.figures.forEach(f => {
+    [window.CH1, window.CH2, window.CH3, window.CH4, window.CH5].filter(Boolean).forEach(c => c.figures.forEach(f => {
       if (window.ANN[f.id]) window.__annIdx[f.fen.split(' ')[0]] = window.ANN[f.id];
     }));
   }
