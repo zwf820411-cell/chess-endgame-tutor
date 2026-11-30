@@ -469,8 +469,15 @@ async function userMove(mv) {
   }
   mistakes++; tries++;
   const msg = explainWrong(mv, san, after);
-  board.setMarks(Object.assign({}, board.marks, { [mv.to]: 'bad' }));
-  sheet('no', '不是這步', msg, [{ t: '再試一次', c: 'r', f: () => { draw(board.last); board.interactive = true; board.color = you; if (tries >= 2) hint(); sheet('', '', '', [{ t: '提示', c: '', f: hint }, { t: '看答案', c: 'ghost', f: reveal }], true); } }]);
+  // 照你下的走過去，讓你看看這步之後的局面（再試一次會退回來）
+  const prevLast = board.last;
+  const showAfter = () => {
+    const mk = {};
+    if (S.zone && Chess.kingSq(after, opp)) Chess.kingZone(after, opp).forEach(q => mk[q] = 'zone');
+    mk[mv.to] = 'bad'; board.setMarks(mk); board.setAnn(null);
+  };
+  board.animate(mv, after).then(() => { if (board.pos === after) showAfter(); });
+  sheet('no', '不是這步', msg, [{ t: '再試一次', c: 'r', f: () => { draw(prevLast); board.interactive = true; board.color = you; if (tries >= 2) hint(); sheet('', '', '', [{ t: '提示', c: '', f: hint }, { t: '看答案', c: 'ghost', f: reveal }], true); } }]);
 }
 function bestSan() {
   const s = curStep(), list = s.m.split('|');

@@ -82,6 +82,7 @@
     }
   };
   Board.prototype.set = function (pos, last) {
+    this._tok = (this._tok || 0) + 1;
     this.pos = pos; this.last = last || null; this.sel = null; this.targets = [];
     this.render();
   };
@@ -136,7 +137,8 @@
     const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
     node.style.transition = `transform ${ms}ms ease`; node.style.zIndex = 9;
     node.style.transform = `translate(${rb.left - ra.left}px,${rb.top - ra.top}px)`;
-    return new Promise(res => setTimeout(() => { this.set(newPos, mv); res(); }, ms));
+    const tok = this._tok = (this._tok || 0) + 1;
+    return new Promise(res => setTimeout(() => { if (this._tok === tok) this.set(newPos, mv); res(); }, ms));
   };
   G.Board = Board; G.pieceEl = pieceEl; G.PIECE_URL = PIECE_URL;
   G.BOARD_CSS = `
