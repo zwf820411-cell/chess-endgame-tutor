@@ -132,6 +132,32 @@ button{font:inherit;color:inherit}
 .pop{animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{from{transform:scale(.3);opacity:0}}
 @media(max-width:820px){.lgrid{grid-template-columns:1fr;gap:6px}.talk svg{width:54px}.mascot-side{display:none}.sheet .btn{min-width:0;flex:1}.sheet .acts{width:100%}}
+@media(max-width:820px){
+#lesson{height:100vh;height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:0 10px calc(var(--sh,0px) + 6px)}
+.lhead{position:static;padding:8px 0 6px;gap:10px}
+.lhead .x{padding:2px}.gear{padding:2px}
+.lgrid{flex:1;min-height:0;display:flex;flex-direction:column;align-items:stretch;gap:8px;margin:0}
+.lgrid>div:first-child{flex:none;display:flex;justify-content:center}
+#bd{width:min(100%,calc(100dvh - 290px));min-width:240px}
+.lgrid>div:last-child{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
+.tag{font-size:12px;padding:2px 8px;margin:0 8px 0 0;vertical-align:3px}
+.lt{display:inline;font-size:18px}
+.src,.moves,.talk svg{display:none}
+.talk{margin:6px 0 8px}
+.say{font-size:15px;line-height:1.5;padding:8px 12px;border-radius:12px}
+.say::before{display:none}
+.blackmove{font-size:13px;padding:6px 10px;margin:0 0 8px;border-radius:10px}
+.choices{gap:8px;margin:0 0 8px}
+.opt{font-size:15px;min-height:46px;padding:10px}
+.concept{font-size:15px;padding:10px 12px;line-height:1.6;border-radius:12px}
+.sheet{padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.sheet .in{gap:8px}
+.sheet h3{font-size:18px;margin:0 0 2px}
+.sheet p{font-size:14px;line-height:1.45}
+.sheet .why{min-width:0;flex-basis:100%}
+.sheet .why[style*="hidden"]{display:none}
+.sheet .btn{min-height:44px;padding:8px 12px}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -141,7 +167,6 @@ button{font:inherit;color:inherit}
   <div class="lhead">
     <button class="x" id="quit" aria-label="離開這一課"><svg class="ico" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="#afafaf" stroke-width="3" stroke-linecap="round"/></svg></button>
     <div class="prog" role="progressbar" aria-label="本課進度"><i id="lprog"></i></div>
-    <div class="hearts"><svg class="ico" viewBox="0 0 24 24"><path fill="#ff4b4b" d="M12 21s-8-5.3-8-11a4.6 4.6 0 0 1 8-3.1A4.6 4.6 0 0 1 20 10c0 5.7-8 11-8 11z"/></svg><span id="hn">5</span></div>
     <button class="gear" data-open-set aria-label="設定">GEAR</button>
   </div>
   <div class="lgrid">
@@ -235,7 +260,7 @@ function renderHome() {
 // ── 課程引擎 ──
 const board = new Board($('bd'), { onMove: mv => userMove(mv) });
 let branched = false;
-let L, lid, you, opp, phase, ci, si, pos, alt, hearts, mistakes, tries, history, total, doneCount;
+let L, lid, you, opp, phase, ci, si, pos, alt, mistakes, tries, history, total, doneCount;
 const altOf = (str, k) => { const a = String(str).split('|'); return a[Math.min(k, a.length - 1)]; };
 const whyOf = (s, k) => Array.isArray(s.why) ? s.why[Math.min(k, s.why.length - 1)] : s.why;
 const norm = s => s.replace(/[+#!?]/g, '');
@@ -246,7 +271,7 @@ const db = p => (window.kpk ? kpk(p) : null);
 const good = d => d && (d.strong === you ? d.result === 'win' : d.result === 'draw');
 const dbText = d => d.result === 'draw' ? '<b>和棋</b>' : `${d.strong === 'w' ? '白方' : '黑方'}<b>必勝</b>`;
 function startLesson(id) {
-  lid = id; L = LESSONS[id]; branched = false; hearts = 5; mistakes = 0; history = []; alt = 0;
+  lid = id; L = LESSONS[id]; branched = false; mistakes = 0; history = []; alt = 0;
   you = L.you || 'w'; opp = you === 'w' ? 'b' : 'w';
   board.setFlip(you === 'b');
   phase = (L.intro && L.intro.length) ? 'intro' : 'play'; ci = 0; si = 0;
@@ -257,7 +282,7 @@ function startLesson(id) {
   const fig = L.ch.figures.find(f => f.id === L.fig);
   $('lsrc').textContent = (fig ? `第 ${L.ch.n} 章・原書第 ${fig.page} 頁・圖 ${fig.id.slice(1)}` : '') + (you === 'b' ? '・你執黑' : '');
   $('ltag').textContent = L.summary ? '總結' : L.quiz ? '測驗' : '新觀念'; $('ltag').className = 'tag' + (L.quiz ? ' q' : L.summary ? ' s' : '');
-  $('hn').textContent = hearts; $('bm').style.display = 'none'; $('choices').innerHTML = '';
+  $('bm').style.display = 'none'; $('choices').innerHTML = '';
   window.scrollTo(0, 0);
   phase === 'intro' ? showIntro() : nextStep();
 }
@@ -337,8 +362,6 @@ function showChoice(s) {
       sheet('ok', '答對了！', s.why, [{ t: '繼續', c: 'g', f: () => { si++; nextStep(); } }]);
     } else {
       b.classList.add('wrongc'); b.disabled = true; mistakes++; wrongs++;
-      hearts = Math.max(0, hearts - 1); $('hn').textContent = hearts;
-      if (!hearts) { sheet('no', '愛心用完了', '從這一課的開頭再來一次。', [{ t: '重新開始', c: 'r', f: () => startLesson(lid) }]); return; }
       sheet('no', '不對喔', wrongs > 1 ? s.why : '再想一想，選另一個答案。', [{ t: '再試一次', c: 'r', f: hideSheet }]);
     }
   });
@@ -392,10 +415,9 @@ async function userMove(mv) {
     sheet('ok', '這步也可以！', `${zhs(san)} 也是好棋。為了跟上課程，棋盤上換成書上的走法 ${zhs(book)}：${whyOf(s, alt) || ''}`, [{ t: '繼續', c: 'g', f: nextStep }]);
     return;
   }
-  mistakes++; tries++; hearts = Math.max(0, hearts - 1); $('hn').textContent = hearts;
+  mistakes++; tries++;
   const msg = explainWrong(mv, san, after);
   board.setMarks(Object.assign({}, board.marks, { [mv.to]: 'bad' }));
-  if (!hearts) { sheet('no', '愛心用完了', msg + ' 休息一下，從這一課的開頭再來一次。', [{ t: '重新開始', c: 'r', f: () => startLesson(lid) }]); return; }
   sheet('no', '不是這步', msg, [{ t: '再試一次', c: 'r', f: () => { draw(board.last); board.interactive = true; board.color = you; if (tries >= 2) hint(); sheet('', '', '', [{ t: '提示', c: '', f: hint }, { t: '看答案', c: 'ghost', f: reveal }], true); } }]);
 }
 function bestSan() {
@@ -465,9 +487,12 @@ function sheet(kind, title, text, acts, idle) {
   el.querySelector('.in').classList.remove('slide'); void el.offsetWidth; if (kind) el.querySelector('.in').classList.add('slide');
   $('sa').innerHTML = '';
   acts.forEach(a => { const b = document.createElement('button'); b.className = 'btn ' + a.c; b.textContent = a.t; b.onclick = a.f; $('sa').appendChild(b); });
+  setSh();
   if (!idle) setTimeout(() => $('sa').lastChild && $('sa').lastChild.focus(), 50);
 }
-function hideSheet() { $('sheet').hidden = true; }
+function hideSheet() { $('sheet').hidden = true; setSh(); }
+function setSh() { const el = $('sheet'); document.documentElement.style.setProperty('--sh', el.hidden ? '0px' : el.offsetHeight + 'px'); }
+try { new ResizeObserver(setSh).observe($('sheet')); } catch (e) {}
 function finish() {
   if (phase === 'end') return;
   hideSheet(); board.interactive = false;
