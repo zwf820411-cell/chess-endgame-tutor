@@ -28,19 +28,20 @@
     }
     this.layout();
     // 點擊 / 拖曳
-    let drag = null;
+    let drag = null, tapTo = null;
     el.addEventListener('pointerdown', e => {
       const s = self.sqAt(e); if (!s) return;
       if (self.onSquare) { self.onSquare(s, e); return; }
       if (!self.interactive) return;
       const pc = self.pos.board[s];
-      if (self.sel && self.targets.includes(s)) { self.tryMove(self.sel, s); return; }
+      if (self.sel && (self.targets || []).includes(s)) { tapTo = { from: self.sel, to: s }; return; }
       if (pc && pc[0] === self.color) {
         self.select(s);
         const node = self.cells[s].querySelector('.pc');
         if (node) { drag = { from: s, node, x: e.clientX, y: e.clientY, moved: false }; el.setPointerCapture(e.pointerId); }
       } else self.select(null);
     });
+    el.addEventListener('pointercancel', () => { tapTo = null; if (drag) { drag.node.style.transform = ''; drag.node.style.zIndex = ''; drag = null; } });
     el.addEventListener('pointermove', e => {
       if (!drag) return;
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
@@ -48,6 +49,7 @@
       if (drag.moved) { drag.node.style.transform = `translate(${dx}px,${dy}px) scale(1.12)`; drag.node.style.zIndex = 9; }
     });
     el.addEventListener('pointerup', e => {
+      if (tapTo) { const t = tapTo; tapTo = null; if (self.sqAt(e) === t.to && self.interactive) self.tryMove(t.from, t.to); return; }
       if (!drag) return;
       const d = drag; drag = null;
       d.node.style.transform = ''; d.node.style.zIndex = '';
