@@ -538,7 +538,8 @@ function finish() {
 $('quit').onclick = () => goHome(false);
 window.__t = { get pos() { return pos; }, bestSan, board, get phase() { return phase; }, get you() { return you; }, curStep };
 renderHome();
-{ const c = document.querySelector('.node.cur'); if (c) setTimeout(() => c.scrollIntoView({ block: 'center' }), 0); }
+try { history.scrollRestoration = 'manual'; } catch (e) {}
+window.scrollTo(0, 0);
 }
 </script>
 </body>
