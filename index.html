@@ -463,10 +463,15 @@ async function userMove(mv) {
   // 不是書上的走法，但殘局資料庫證明一樣好 → 算對，換回書上的走法繼續
   const d1 = db(after), d0 = db(pos);
   if (d0 && d1 && Chess.status(after) !== 'stalemate' && good(d0) && good(d1)) {
-    draw(board.last);
-    const book = await playBook(s);
-    say(`你想下 <b>${esc(zhs(san))}</b>——殘局資料庫確認這步也${d1.strong === you ? '保得住勝勢' : '守得住'}！`);
-    sheet('ok', '這步也可以！', `${zhs(san)} 也是好棋。為了跟上課程，棋盤上換成書上的走法 ${zhs(book)}：${whyOf(s, alt) || ''}`, [{ t: '繼續', c: 'g', f: nextStep }]);
+    // 先照你下的走過去，讓你看到自己的棋；按繼續才退回來改走書上的那步
+    const prevLast = board.last, bookSan = zhs(bestSan());
+    await board.animate(mv, after);
+    say(`你下了 <b>${esc(zhs(san))}</b>——殘局資料庫確認這步也${d1.strong === you ? '保得住勝勢' : '守得住'}！`);
+    sheet('ok', '這步也可以！', `${zhs(san)} 也是好棋。為了跟上課程，接下來會退回去，改走書上的 ${bookSan}。`, [{ t: '改走書上的走法', c: 'g', f: async () => {
+      hideSheet(); board.set(pos, prevLast);
+      const book = await playBook(s), why = whyOf(s, alt);
+      if (why) sheet('ok', '書上的走法：' + zhs(book), why, [{ t: '繼續', c: 'g', f: nextStep }]); else nextStep();
+    } }]);
     return;
   }
   mistakes++; tries++;
